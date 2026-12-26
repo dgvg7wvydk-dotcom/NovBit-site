@@ -70,9 +70,34 @@ $("register").onsubmit=async e=>{
   try{
     const {ok,data}=await call("/register",{nickname:$("nickname").value,code,challenge:token});
     if(ok&&data.registered){receipt(code,data);setStatus("Registration confirmed.","Inscription confirmée.");}
-    else if(data.error==="nickname_unavailable"){setStatus("Choose another pseudonym.","Choisis un autre pseudonyme.");}
-    else {setStatus("Reservation not confirmed. Check your code or retry.","Réservation non confirmée. Vérifie ton code ou réessaie.");}
-  }catch{setStatus("Connection interrupted. Keep your code and check your reservation.","Connexion interrompue. Conserve ton code et vérifie ta réservation.");}
+    else if(data.error==="nickname_unavailable"){
+      $("receipt").hidden=true;
+      $("slot").textContent="";
+      $("issued").value="";
+      setStatus("Choose another pseudonym.","Choisis un autre pseudonyme.");
+    }
+    else if(["closed","invalid_nickname","invalid_code","invalid_request","challenge_required","challenge_invalid","origin","not_found"].includes(data.error)){
+      $("receipt").hidden=true;
+      $("slot").textContent="";
+      $("issued").value="";
+      if(data.error==="closed"){
+        setStatus("Registration closed or full.","Inscriptions fermées ou complètes.");
+      }else if(data.error==="challenge_required"||data.error==="challenge_invalid"){
+        setStatus("Verification refused. Try again.","Vérification refusée. Réessaie.");
+      }else{
+        setStatus("Reservation refused. Check your input.","Réservation refusée. Vérifie les informations saisies.");
+      }
+    }
+    else {
+      $("slot").textContent=tr("Reservation status unknown. Keep your code and check the reservation.","Statut incertain. Conserve ton code et vérifie ta réservation.");
+      $("code").value=code;
+      setStatus("Reservation not confirmed. Check your code or retry.","Réservation non confirmée. Vérifie ton code ou réessaie.");
+    }
+  }catch{
+    $("slot").textContent=tr("Reservation status unknown. Keep your code and check the reservation.","Statut incertain. Conserve ton code et vérifie ta réservation.");
+    $("code").value=code;
+    setStatus("Connection interrupted. Keep your code and check your reservation.","Connexion interrompue. Conserve ton code et vérifie ta réservation.");
+  }
   finally{const message=lastStatus;busy=false;token="";if(widget!==null)window.turnstile.reset(widget);await loadStatus();setStatus(...message);refreshButton();}
 };
 $("lookup").onsubmit=async e=>{
