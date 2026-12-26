@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><title>NOVBIT — Registration TEST ONLY</title>
+<style>
+:root{color-scheme:dark;--bg:#0b111c;--panel:#131e30;--text:#f2f5fb;--muted:#a9b5c8;--accent:#f6cb75}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% 0,#173244,transparent 55%),var(--bg);color:var(--text);font:16px/1.6 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:28px 22px 60px}header,.topline{display:flex;justify-content:space-between;align-items:center}.brand{font-weight:850;font-size:26px;letter-spacing:-1px;color:var(--text);text-decoration:none}.brand span,.eyebrow,strong{color:var(--accent)}header button{width:auto;margin:0;padding:5px 15px;background:transparent;color:var(--text);border:1px solid #536078}.hero{padding:42px 0 22px}.eyebrow{letter-spacing:2px;font-size:12px;font-weight:750;margin:0}h1{font-size:clamp(34px,6vw,52px);line-height:1.12;letter-spacing:-1.8px;margin:12px 0 18px}h2{font-size:20px;margin-top:0}p,label{color:var(--muted)}.panel{background:var(--panel);border:1px solid #2d3e51;border-radius:16px;padding:24px;margin:16px 0}strong{font-size:23px}progress{width:100%;height:12px;accent-color:var(--accent)}label{display:block;font-size:14px;font-weight:650;margin-bottom:8px}input,button{width:100%;font:inherit;border:1px solid #40516a;border-radius:8px;padding:12px;background:#0b1422;color:var(--text)}button{margin-top:12px;background:var(--accent);color:#08241c;font-weight:760;border:none;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}#challenge{margin-top:14px}#receipt{border-top:1px solid #40516a;margin-top:20px;padding-top:20px}footer{font-size:13px}
+
+.test-notice{margin:18px 0 0;border:1px solid #f6cb75;border-radius:10px;padding:12px 16px;color:#ffe4ad;background:#382b1c;font-size:14px}.test-notice b{display:block;color:#ffdf94} </style></head>
+<body><main><header><a href="./" class="brand">NOVBIT<span>.</span></a><button type="button" id="lang">FR</button></header>
+<div class="test-notice" role="note"><b data-en="TEST ONLY — NOT THE OFFICIAL REGISTRATION" data-fr="ESSAI UNIQUEMENT — PAS UNE INSCRIPTION OFFICIELLE">TEST ONLY — NOT THE OFFICIAL REGISTRATION</b><span data-en="Use a fictional pseudonym and a test recovery code only. No official place will be reserved." data-fr="Utilise uniquement un pseudonyme fictif et un code de récupération d’essai. Aucune place officielle ne sera réservée.">Use a fictional pseudonym and a test recovery code only. No official place will be reserved.</span></div><section class="hero"><p class="eyebrow" data-en="REGISTRATION SANDBOX" data-fr="ENVIRONNEMENT D’ESSAI">REGISTRATION SANDBOX</p><h1 data-en="Test the registration system." data-fr="Test du système d’inscription.">Test the registration system.</h1><p data-en="Simulate a reservation from 20 fictional places. This is not access to the NOVBIT testnet." data-fr="Simule une réservation parmi 20 places fictives. Ceci ne donne pas accès au testnet NOVBIT.">Simulate a reservation from 20 fictional places. This is not access to the NOVBIT testnet.</p></section>
+<section class="panel"><div class="topline"><span data-en="Available places" data-fr="Places disponibles">Available places</span><strong id="remaining">— / 20</strong></div><progress id="progress" max="20" value="0" aria-label="Reserved places"></progress><p id="status" role="status" aria-live="polite">Checking registration status…</p>
+<form id="register"><label for="nickname" data-en="Pseudonym" data-fr="Pseudonyme">Pseudonym</label><input id="nickname" name="nickname" placeholder="essai-001" required minlength="3" maxlength="30" pattern="[A-Za-z0-9_\-]{3,30}" autocomplete="off"><div id="challenge"></div><button id="submit" disabled data-en="Reserve my place" data-fr="Réserver ma place">Reserve my place</button></form>
+<div id="receipt" hidden><h2 data-en="Your reservation" data-fr="Ta réservation">Your reservation</h2><p id="slot"></p><label for="issued" data-en="Private recovery code — save it safely" data-fr="Code privé de récupération — à conserver">Private recovery code — save it safely</label><input id="issued" readonly><button type="button" id="copy" data-en="Copy my code" data-fr="Copier mon code">Copy my code</button></div></section>
+<section class="panel"><h2 data-en="Already registered?" data-fr="Déjà inscrit ?">Already registered?</h2><form id="lookup"><label for="code" data-en="Your private access code" data-fr="Ton code privé">Your private access code</label><input id="code" autocomplete="off" maxlength="64" required pattern="[a-f0-9]{64}"><button type="submit" id="check" disabled data-en="Check reservation" data-fr="Vérifier ma réservation">Check reservation</button></form><p id="lookup-status" role="status"></p></section>
+<footer><p data-en="Experimental tokens have no monetary value. Registration does not mean the network is ready. Save your code; no email recovery is offered. The service and anti-bot provider may process technical connection data." data-fr="Les unités de test n’ont aucune valeur financière. La réservation ne signifie pas que le réseau est prêt. Conserve ton code : aucune récupération par e-mail. Le service et le prestataire anti-robot peuvent traiter des données techniques de connexion.">Experimental tokens have no monetary value. Registration does not mean the network is ready. Save your code; no email recovery is offered. The service and anti-bot provider may process technical connection data.</p></footer></main><script>
+window.NOVBIT_TESTNET = {api: "https://novbit-testnet-essai.johndoe-novbit.workers.dev", turnstileSiteKey: "0x4AAAAAAHCxX4POZEf-nxc0"};
+"use strict";
+const $=id=>document.getElementById(id);
+const cfg=window.NOVBIT_TESTNET||{};
+const api=typeof cfg.api==="string"?cfg.api.replace(/\/$/,""):"";
+const validApi=api.startsWith("https://");
+let fr=false, open=false, token="", widget=null, busy=false, remaining=null;
+const tr=(en,f)=>fr?f:en;
+const status=(en,f)=>{$("status").textContent=tr(en,f);};
+let lastStatus=["Registration not connected.","Inscriptions non connectées."];
+function setStatus(en,f){lastStatus=[en,f];status(en,f);}
+function refreshButton(){$("submit").disabled=!(open&&token&&!busy);}
+function render(){
+  document.documentElement.lang=fr?"fr":"en";
+  $("lang").textContent=fr?"EN":"FR";
+  for(const el of document.querySelectorAll("[data-en]"))el.textContent=fr?el.dataset.fr:el.dataset.en;
+  status(...lastStatus); refreshButton();
+}
+$("lang").onclick=()=>{fr=!fr;render();};
+async function call(path,body){
+  const res=await fetch(api+path,{method:body?"POST":"GET",headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined,cache:"no-store"});
+  return {ok:res.ok,data:await res.json()};
+}
+async function loadStatus(){
+  if(!validApi){open=false;setStatus("Registration not connected. No places can be reserved yet.","Inscriptions non connectées. Aucune réservation possible.");return;}
+  try{
+    const {ok,data}=await call("/status");if(!ok)throw Error();
+    remaining=data.remaining;
+    $("remaining").textContent=remaining+" / 20";$("progress").value=20-remaining;
+    open=data.open===true;
+    setStatus(open?"Registration open.":remaining===0?"All places reserved.":"Registration not open yet.",
+      open?"Préinscriptions ouvertes.":remaining===0?"Toutes les places sont réservées.":"Inscriptions pas encore ouvertes.");
+  }catch{open=false;setStatus("Service unavailable. Try again later.","Service indisponible. Réessaie plus tard.");}
+  refreshButton();
+}
+function generate(){
+  return Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,"0")).join("");
+}
+function savedCode(){
+  try{return sessionStorage.getItem("novbit-testnet-essai-code")||"";}catch{return "";}
+}
+let code=savedCode(); if(!/^[a-f0-9]{64}$/.test(code))code="";
+function persist(c){try{sessionStorage.setItem("novbit-testnet-essai-code",c);}catch{}}
+function receipt(c,data){
+  $("issued").value=c;$("receipt").hidden=false;$("slot").textContent=tr("Place ","Place ")+data.slot+" / 20 — "+data.nickname;
+  $("code").value=c;$("register").hidden=true;persist(c);
+}
+if(code)$("code").value=code;
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("issued").value);$("copy").textContent=tr("Copied","Copié");}catch{$("issued").select();}};
+$("register").onsubmit=async e=>{
+  e.preventDefault();if(!open||!token||busy||!validApi)return;
+  busy=true;refreshButton();
+  if(!code){code=generate();persist(code);}
+  // Show the code before sending so a lost response does not lose the secret.
+  $("issued").value=code;$("receipt").hidden=false;
+  $("slot").textContent=tr("Reservation pending confirmation.","Réservation en attente de confirmation.");
+  try{
+    const {ok,data}=await call("/register",{nickname:$("nickname").value,code,challenge:token});
+    if(ok&&data.registered){receipt(code,data);setStatus("Registration confirmed.","Inscription confirmée.");}
+    else if(data.error==="nickname_unavailable"){setStatus("Choose another pseudonym.","Choisis un autre pseudonyme.");}
+    else {setStatus("Reservation not confirmed. Check your code or retry.","Réservation non confirmée. Vérifie ton code ou réessaie.");}
+  }catch{setStatus("Connection interrupted. Keep your code and check your reservation.","Connexion interrompue. Conserve ton code et vérifie ta réservation.");}
+  finally{const message=lastStatus;busy=false;token="";if(widget!==null)window.turnstile.reset(widget);await loadStatus();setStatus(...message);refreshButton();}
+};
+$("lookup").onsubmit=async e=>{
+  e.preventDefault();if(!validApi)return;
+  const c=$("code").value.trim();
+  try{
+    const {ok,data}=await call("/lookup",{code:c});
+    if(ok&&data.registered){code=c;receipt(c,data);$("lookup-status").textContent=tr("Test reservation confirmed. No official access granted.","Réservation d’essai confirmée. Aucun accès officiel accordé.");}
+    else $("lookup-status").textContent=tr("Reservation not found or temporarily unavailable.","Réservation introuvable ou service indisponible.");
+  }catch{$("lookup-status").textContent=tr("Service unavailable.","Service indisponible.");}
+};
+async function setup(){
+  render(); await loadStatus();$("check").disabled=!validApi;
+  if(!validApi||!cfg.turnstileSiteKey)return;
+  window.novbitChallenge=()=>{widget=window.turnstile.render("#challenge",{sitekey:cfg.turnstileSiteKey,action:"novbit_register",callback:t=>{token=t;refreshButton();},"expired-callback":()=>{token="";refreshButton();},"error-callback":()=>{token="";refreshButton();}});};
+  const script=document.createElement("script");script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=novbitChallenge&render=explicit";script.async=true;document.head.appendChild(script);
+}
+setup();
+
+</script></body></html>
